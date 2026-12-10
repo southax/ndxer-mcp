@@ -1,0 +1,6 @@
+list_investigations active: Showing 1-1. That is the end of the list.
+cost: 0 units charged. Session 0 units. 90 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+id	name	description	seed	seed_kind	updated	subject	review	infrastructure	dismissed
+11111111-2222-3333-4444-555555555555	Example	"Example scope work"	example.com	domain	2026-11-20	3	12	4	1
+</ndxer-data id="0123456789abcdef">

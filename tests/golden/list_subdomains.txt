@@ -1,0 +1,33 @@
+list_subdomains example.com: 6,134 hostnames in total. Showing 1-25.
+cost: 1 unit charged. Session 1 unit. 241 left this period.
+Paging the rest of this list costs 245 units more, but only 241 are left this period: the list cannot be finished this period.
+related scope (free hint): 3 domains likely the same owner, 12 to review. related_domains("example.com") lists them: 1 to 8 units for the first page.
+more: next_page("c1") fetches the next page, 1 unit.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+name	seen_as	first_observed	last_observed
+h0.example.com	owner	2026-01-02	2026-11-30
+h1.example.com	owner	2026-01-02	2026-11-30
+h2.example.com	owner	2026-01-02	2026-11-30
+h3.example.com	owner	2026-01-02	2026-11-30
+h4.example.com	owner	2026-01-02	2026-11-30
+h5.example.com	owner	2026-01-02	2026-11-30
+h6.example.com	owner	2026-01-02	2026-11-30
+h7.example.com	owner	2026-01-02	2026-11-30
+h8.example.com	owner	2026-01-02	2026-11-30
+h9.example.com	owner	2026-01-02	2026-11-30
+h10.example.com	owner	2026-01-02	2026-11-30
+h11.example.com	owner	2026-01-02	2026-11-30
+h12.example.com	owner	2026-01-02	2026-11-30
+h13.example.com	owner	2026-01-02	2026-11-30
+h14.example.com	owner	2026-01-02	2026-11-30
+h15.example.com	owner	2026-01-02	2026-11-30
+h16.example.com	owner	2026-01-02	2026-11-30
+h17.example.com	owner	2026-01-02	2026-11-30
+h18.example.com	owner	2026-01-02	2026-11-30
+h19.example.com	owner	2026-01-02	2026-11-30
+h20.example.com	owner	2026-01-02	2026-11-30
+h21.example.com	owner	2026-01-02	2026-11-30
+h22.example.com	owner	2026-01-02	2026-11-30
+h23.example.com	owner	2026-01-02	2026-11-30
+h24.example.com	owner	2026-01-02	2026-11-30
+</ndxer-data id="0123456789abcdef">

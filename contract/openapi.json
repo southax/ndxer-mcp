@@ -1,0 +1,2802 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "ndxer API",
+        "version": "1.0.0",
+        "description": "ndxer public API: current DNS records for a hostname; hostnames observed resolving to an IP (derived from forward A/AAAA records, not PTR); names whose TXT text contains a string; names whose NS, MX, CNAME, SOA or SPF record points at a host; names observed on an address inside an IP range; the names under a domain with same-name domains under other suffixes (All names); every hostname under a domain from every position, each once (Hostnames); and the other domains that share a signal with a domain, a mailbox or an address (Related), with the domains that publish one shared value. Every endpoint is included on every plan; plans differ in units, rows per page, requests per minute and API keys. Related is the one lookup that can cost more than one unit."
+    },
+    "paths": {
+        "/v1/cidr/": {
+            "get": {
+                "operationId": "cidr_retrieve",
+                "description": "Names observed on any address inside a range: at most a /16 for IPv4 and\na /32 for IPv6. One unit per page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "An address range in CIDR notation, e.g. \"203.0.113.0/24\", or a single address. At most a /16 for IPv4 and a /32 for IPv6; wider is 400 `invalid_input`.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "cidr"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NameSearchResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/dns/": {
+            "get": {
+                "operationId": "dns_retrieve",
+                "description": "Current DNS records for a name, with mail facts when the name is a\nregistrable domain.\n\nA name not observed yet may answer 202: `meta.status` is `pending` and\n`records` is empty. Repeat the same request after `Retry-After` seconds.\nA name costs one unit in total: a request that waits and then answers 200\nshows its 1 unit; only repeats of a 202 for the same pending name are free\n(`meta.units_charged` is 0 on them).\nEvery other request costs one unit.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "name",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The domain name to look up, e.g. \"douban.com\".",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "dns"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainLookupResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DomainLookupResult"
+                                }
+                            }
+                        },
+                        "description": "Accepted: this name has not been observed yet and is being looked up. `meta.status` is `pending` and `records` is empty. Repeat the same request after the number of seconds in the `Retry-After` header. A name not observed yet costs 1 unit in total: the request that finds the miss is charged (a request that waits and then answers 200 shows its 1 unit), and only repeats of a 202 are free (`meta.units_charged` is 0)."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/find-domains/": {
+            "get": {
+                "operationId": "find_domains_retrieve",
+                "description": "One unit per bounded composite page. The first request returns the first page from both sources. Each continuation page costs one unit. Same-name candidates are review clues, not ownership evidence. The source lists are independently paged; `limit` applies to each source, so the initial response may contain up to twice that number of rows. Each own name carries `seen_as`, as on `/v1/hostnames/`. No total is computed.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum rows in each source slice. The first request may return up to this many own names and this many same-name candidates; continuations return one source slice."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A domain name. The response has observed names under it and a separately paged list of same-label apex candidates.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "source",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "own",
+                                "same_name"
+                            ]
+                        },
+                        "description": "Omit `source` and `cursor` for both first pages. For a continuation, pass both; `source` selects the source being continued."
+                    }
+                ],
+                "tags": [
+                    "find-domains"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FindDomainsResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/hostnames/": {
+            "get": {
+                "operationId": "hostnames_retrieve",
+                "description": "Every hostname under a domain, each once, with the positions it was\nobserved in. Included on every plan; one unit per page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "A domain, e.g. \"douban.com\". Returns every hostname observed under it, including the domain itself, from every position: names with DNS records of their own and hosts that CNAME, MX, NS, SOA or SPF records point at. Each hostname is listed once, with `seen_as` naming the positions, so one call replaces a name list plus /v1/value-search/ for each record type, without their duplicate rows. A page is `limit` distinct hostnames. `value` and `type` are empty and `apex` is the registrable domain the name sits under, or null for a host that only other records point at. A public suffix such as \"co.uk\" returns none. Every page reports the exact number of distinct hostnames in `meta.total_or_estimated_count` (counted once, on the first page), the units the remaining pages cost in `meta.units_to_complete` and the units left this period in `meta.units_remaining`: stop paging when `units_to_complete` exceeds `units_remaining`. The first page also carries `meta.related`, free of units: how many other domains likely belong to the same owner (`subject_count`) and how many are worth checking (`review_count`), with `web_url` and the `/v1/related/` `api_path` that list them; null while not known yet. Included on every plan.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "hostnames"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HostnameSearchResult"
+                                }
+                            }
+                        },
+                        "description": "OK. On the first page for a domain ndxer already holds, `meta.status` is `partial` when more is still being added for it at that moment, and a `Retry-After` header is set. The page is valid as it is; to get the rest, repeat the same first-page request after that many seconds until `meta.status` is null. Repeats while it is partial are free (`meta.units_charged` is 0), and so is the complete answer that ends them. `meta.related` is null on a partial page and filled on the complete one. Otherwise `meta.status` is null."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/HostnameSearchResult"
+                                }
+                            }
+                        },
+                        "description": "Accepted: this domain has not been looked at yet and the lookup is in progress. `meta.status` is `pending`, `matches` is empty and `meta.next_cursor` is null. Repeat the same request after the number of seconds in the `Retry-After` header. The first request is charged as usual; repeats while it is pending, and the 200 that ends it, are free (`meta.units_charged` is 0). Only on the first page, and only for a domain."
+                    }
+                }
+            }
+        },
+        "/v1/investigations/": {
+            "get": {
+                "operationId": "investigations_list",
+                "description": "The investigations your account has saved, most recently changed first, each with its id and how many items it holds in each class. Fetch one, with its items, from `GET /v1/investigations/{investigation_id}/`. An investigation changed while you page moves to the top and is not repeated in that walk; start again from the first page to see it.\n\nSaved investigations are built in the web app: start one from a domain, a mailbox or an IP address, explore the connections ndxer finds, and triage each item -- mark it Subject when it belongs to whoever you are investigating, leave it in To review, call it Infrastructure, or dismiss it. These endpoints READ what you saved; they never create, expand or change an investigation, and they run no lookup.\n\nWhatever you mark Subject in the web app is what the API returns with `class: \"subject\"`; `set_by: \"you\"` marks the items whose class you set yourself, `set_by: \"system\"` the ones still where ndxer proposed them. An investigation's id is the UUID in its web address, `/app/investigations/<id>/`, and is shown on the investigation's page under **Use from code**.\n\nOnly your own account's investigations are visible; any other id answers 404 `not_found`.\n\nMetering: free -- **0 units**, reported in `meta.units_charged`. The per-minute rate limit of your plan still applies.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "archived",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "`true` lists the archived investigations instead of the active ones, as the web app files them."
+                    },
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the request that produced it -- the account, the investigation and the filters -- and is rejected with 400 `invalid_cursor` on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of rows in this page. Omit for your plan's rows-per-page maximum; a larger value is lowered to it."
+                    }
+                ],
+                "tags": [
+                    "investigations"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvestigationList"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/investigations/{investigation_id}/": {
+            "get": {
+                "operationId": "investigations_retrieve",
+                "description": "One saved investigation: what it is (`investigation`, with its item counts per class) and its items (`items`), each with its class, who set it, what ndxer proposed and why, the shared values it was found on, and which items it was found from. The items are exactly the rows of the web app's JSON export, in the same order: class, then type, then value.\n\nThe simple case -- every domain and name you classed subject -- is `?class=subject&type=domain,subdomain` (drop `type` to include addresses and shared values too). Items are paged: follow `meta.next_cursor` until it is null to read them all. `investigation.counts` always describes the whole investigation, whatever the filters.\n\nSaved investigations are built in the web app: start one from a domain, a mailbox or an IP address, explore the connections ndxer finds, and triage each item -- mark it Subject when it belongs to whoever you are investigating, leave it in To review, call it Infrastructure, or dismiss it. These endpoints READ what you saved; they never create, expand or change an investigation, and they run no lookup.\n\nWhatever you mark Subject in the web app is what the API returns with `class: \"subject\"`; `set_by: \"you\"` marks the items whose class you set yourself, `set_by: \"system\"` the ones still where ndxer proposed them. An investigation's id is the UUID in its web address, `/app/investigations/<id>/`, and is shown on the investigation's page under **Use from code**.\n\nOnly your own account's investigations are visible; any other id answers 404 `not_found`.\n\nMetering: free -- **0 units**, reported in `meta.units_charged`. The per-minute rate limit of your plan still applies.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "class",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Only items in these classes: `subject`, `review`, `infrastructure`, `dismissed`. A comma list (`class=subject,review`) or repeated (`class=subject&class=review`). Omit for every class."
+                    },
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the request that produced it -- the account, the investigation and the filters -- and is rejected with 400 `invalid_cursor` on any other."
+                    },
+                    {
+                        "in": "path",
+                        "name": "investigation_id",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The investigation's id: the UUID in its web address, also shown on its page under Use from code.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of rows in this page. Omit for your plan's rows-per-page maximum; a larger value is lowered to it."
+                    },
+                    {
+                        "in": "query",
+                        "name": "type",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Only items of these types: `domain`, `subdomain`, `address`, `value`. A comma list or repeated, like `class`. Omit for every type."
+                    }
+                ],
+                "tags": [
+                    "investigations"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/InvestigationDetail"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/me/": {
+            "get": {
+                "operationId": "me_retrieve",
+                "description": "The calling account's identity, plan and usage in the current period.\nFree; use it to check a key and the remaining budget before a large job.",
+                "tags": [
+                    "me"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Me"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/openapi.json": {
+            "get": {
+                "operationId": "openapi.json_retrieve",
+                "description": "OpenApi3 schema for this API. Format can be selected via content negotiation.\n\n- YAML: application/vnd.oai.openapi\n- JSON: application/vnd.oai.openapi+json",
+                "tags": [
+                    "openapi.json"
+                ],
+                "security": [
+                    {}
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/vnd.oai.openapi+json": {
+                                "schema": {
+                                    "type": "object",
+                                    "additionalProperties": {}
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/related/": {
+            "get": {
+                "operationId": "related_retrieve",
+                "description": "Domains that share a signal with the seed -- name servers, mail hosts, SOA contacts, SPF, DMARC and DKIM details, verification tokens, CAA contacts and dedicated addresses -- ranked by how rarely each shared signal is shared. Every match carries the evidence it was ranked on, so a score can be checked rather than trusted. A shared signal is evidence of a relationship, not proof of common ownership.\n\nSignals shared by very many domains are reported on the seed with `status: \"common\"` and contribute nothing to the ranking; a signal no other domain publishes is reported with `status: \"unique\"`.\n\nA signal a named provider runs -- a managed name service, a mail platform, a site builder, a domain parked for sale -- is reported with `status: \"shared\"` and the `provider` (the provider's permanent slug), `provider_name`, `category` and `description` fields beside it. It contributes nothing to the ranking AT ANY CARDINALITY and cannot be expanded: the domains publishing it are that provider's customers, not each other's relatives. A dedicated address held in a provider's one-tenant range is named the same way, without a `category`, and still counts. A signal with no `provider` is not therefore unshared -- several signal kinds cannot carry a label at all. `note` is deprecated and always empty; read `description`.\n\nEvery match and every seed signal carries a proposed `class` and the `reasons` for it (each a stable `code` and an English `text`). A match is `subject` when it shares a value under the seed's own name (scored at full weight), a verification token or a DKIM key (issued per account; also full weight -- a DKIM key only while at most 50 domains publish it, above which it is scored as an ordinary third-party value), or the seed's first label beside any other shared value; otherwise it is `review`. A seed signal may also be `infrastructure`. `kinds` and `evidence[].kind` may carry `name_label` -- the same first label as the seed, e.g. `douban.com` and `douban.net` -- which scores zero; a match sharing only a label shorter than five characters is not returned. A class is a proposal, not proof of common ownership. The order of `matches` is score, then domain.\n\nMetering: this endpoint charges **1 unit plus 1 per shared signal key that was scored, at most 8 units**, reported in `meta.units_charged`. A further page costs 1.\n\nCursors are bound to the seed, to the signal cardinalities the first page was ranked with AND to the version of the scoring rules. The underlying signal index is rebuilt nightly, and the scoring rules change from time to time, so a cursor minted before a rebuild that changed those cardinalities, or before a scoring change, is rejected with 400 `invalid_cursor` rather than resuming into a ranking that no longer exists -- start again from the first page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The seed, in one of three forms: a domain, e.g. \"douban.com\", which is folded to the corpus apex; a mailbox, e.g. \"dmarc@douban.com\", matched against DMARC report addresses, SOA contacts and CAA contacts; or an IP address, e.g. \"203.0.113.10\", matched against addresses dedicated to one domain. An address inside a shared provider range answers with `seed.shared_provider` (the provider's slug) and `seed.shared_provider_name` set and no matches, because names on such an address are not related to one another. Included on every plan.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "related"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RelatedResult"
+                                }
+                            }
+                        },
+                        "description": "OK. On the first page for a domain ndxer already holds, `meta.status` is `partial` when more is still being added for it at that moment, and a `Retry-After` header is set. The page is valid as it is; to get the rest, repeat the same first-page request after that many seconds until `meta.status` is null. Repeats while it is partial are free (`meta.units_charged` is 0), and so is the complete answer that ends them. `meta.related` is null on a partial page and filled on the complete one. Otherwise `meta.status` is null."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RelatedResult"
+                                }
+                            }
+                        },
+                        "description": "Accepted: this domain has not been looked at yet and the lookup is in progress. `meta.status` is `pending`, `matches` is empty and `meta.next_cursor` is null. Repeat the same request after the number of seconds in the `Retry-After` header. The first request is charged as usual; repeats while it is pending, and the 200 that ends it, are free (`meta.units_charged` is 0). Only on the first page, and only for a domain."
+                    }
+                }
+            }
+        },
+        "/v1/related/expand/": {
+            "get": {
+                "operationId": "related_expand_retrieve",
+                "description": "The domains that publish one shared signal value -- the related lookup asked from the signal's end. Ordered by domain name and by nothing else: every domain in the answer publishes exactly this one value at exactly this one rarity, so there is nothing to rank.\n\nA value published by more domains than its kind counts as evidence answers 200 with `status: \"common\"` and no domains, because that is a finding rather than a client error; a value a named provider runs answers `status: \"shared\"` and no domains, for the stronger version of the same reason -- the domains publishing it are that provider's customers (`GET /v1/related/` names the provider for the same value); a value only one domain publishes answers `status: \"unique\"`, and one no domain we have observed publishes answers `status: \"unknown\"`. All four still cost a unit, because the count behind them was really read.\n\nMetering: a fixed **1 unit** per request, reported in `meta.units_charged`, whatever the status and whatever the page. It shares the Related lookup's usage counter, and like every lookup it is included on every plan.\n\nCursors are bound to the kind, the value AND the number of domains publishing it. That number is rebuilt nightly, so a cursor minted before a rebuild that changed it is rejected with 400 `invalid_cursor` rather than paging a set that no longer looks the way page one did -- start again from the first page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "key",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The shared value itself, exactly as `/v1/related/` reported it in `seed.signals[].key` or in a match's `evidence[].key`. It is matched verbatim and is not normalised again, so send it back as it was received.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "kind",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "caa_iodef",
+                                "dkim_key",
+                                "dmarc_rua",
+                                "dmarc_ruf",
+                                "ip_dedicated",
+                                "mx_host",
+                                "mx_set",
+                                "name_label",
+                                "ns_host",
+                                "ns_set",
+                                "soa_mname",
+                                "soa_rname",
+                                "spf_include",
+                                "spf_ip",
+                                "spf_redirect",
+                                "verify_token"
+                            ]
+                        },
+                        "description": "Which kind of shared signal the value is, exactly as `/v1/related/` reported it in `seed.signals[].kind` or in a match's `evidence[].kind`.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    }
+                ],
+                "tags": [
+                    "related"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RelatedExpansion"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/reverse-ip/": {
+            "get": {
+                "operationId": "reverse_ip_retrieve",
+                "description": "Hostnames observed resolving to an IP address, one page at a time. Built\nfrom forward A/AAAA records, not PTR. Check\n`meta.provider_context.shared` before reading the names as related.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page."
+                    },
+                    {
+                        "in": "query",
+                        "name": "ip",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The IP address to reverse-look-up, e.g. \"93.184.216.34\".",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    }
+                ],
+                "tags": [
+                    "reverse-ip"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReverseIpResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/txt-search/": {
+            "get": {
+                "operationId": "txt_search_retrieve",
+                "description": "Names whose TXT records contain `q`, or match it as a regular expression\nwith `regex=true`. One unit per page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Text to match inside a TXT record. Matched as a case-insensitive substring, e.g. \"docusign\", of at least 3 characters -- that minimum applies to substring mode only. With `regex=true` this is a pattern instead, of at most 200 characters.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "regex",
+                        "schema": {
+                            "type": "boolean"
+                        },
+                        "description": "Match `q` as a regular expression (RE2) instead of a substring. Case-SENSITIVE by default; start the pattern with `(?i)` for a case-insensitive match. At most 200 characters. Included on every plan."
+                    }
+                ],
+                "tags": [
+                    "txt-search"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NameSearchResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        },
+        "/v1/value-search/": {
+            "get": {
+                "operationId": "value_search_retrieve",
+                "description": "Names whose NS, MX, CNAME, SOA or SPF record points at `q`, or at a host\nunder it. One unit per page.",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "cursor",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "Opaque pagination cursor from a previous response's `meta.next_cursor`. Omit for the first page. A cursor is bound to the query that produced it and is rejected on any other."
+                    },
+                    {
+                        "in": "query",
+                        "name": "limit",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "description": "Maximum number of matches to return in this page. Omit to use the service default."
+                    },
+                    {
+                        "in": "query",
+                        "name": "q",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The host records point at, e.g. \"ns1.douban.com\" -- or a suffix, e.g. \"douban.com\", which matches that host and anything under it.",
+                        "required": true
+                    },
+                    {
+                        "in": "query",
+                        "name": "rtype",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "CNAME",
+                                "MX",
+                                "NS",
+                                "SOA",
+                                "SPF"
+                            ]
+                        },
+                        "description": "Which record type to invert. `SPF` is not a record type but a use of TXT, and reads include and redirect targets.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "value-search"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NameSearchResult"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "504": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorEnvelope"
+                                }
+                            }
+                        },
+                        "description": ""
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CaaFact": {
+                "type": "object",
+                "description": "One CAA record's tag and value, exactly as published.",
+                "properties": {
+                    "tag": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "tag",
+                    "value"
+                ]
+            },
+            "DnsRecord": {
+                "type": "object",
+                "description": "One DNS record observed for the queried name.\n\n`countries` lists the ISO 3166-1 alpha-2 codes the record was observed\nfrom; it may be empty.",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "ttl": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "last_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "priority": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "countries": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "last_observed",
+                    "name",
+                    "priority",
+                    "ttl",
+                    "type",
+                    "value"
+                ]
+            },
+            "DomainLookupResult": {
+                "type": "object",
+                "description": "Current DNS records for a name.\n\n`apex` is the registrable domain the name sits under, or null when no\nrecord came back.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "records": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DnsRecord"
+                        }
+                    },
+                    "apex": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "apex",
+                    "meta",
+                    "records"
+                ]
+            },
+            "ErrorDetail": {
+                "type": "object",
+                "description": "The `error` object of every error response: a stable `code` to branch\non, a human-readable `message`, and the `request_id` to quote when\nreporting a problem.",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "request_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "code",
+                    "message",
+                    "request_id"
+                ]
+            },
+            "ErrorEnvelope": {
+                "type": "object",
+                "description": "The body of every error response: `{\"error\": {code, message,\nrequest_id}}`.",
+                "properties": {
+                    "error": {
+                        "$ref": "#/components/schemas/ErrorDetail"
+                    }
+                },
+                "required": [
+                    "error"
+                ]
+            },
+            "FindDomainCandidate": {
+                "type": "object",
+                "description": "A domain with the same first label as the query. A candidate to review,\nnever evidence of ownership.",
+                "properties": {
+                    "apex": {
+                        "type": "string"
+                    },
+                    "source": {
+                        "type": "string",
+                        "default": "same_name"
+                    },
+                    "relation": {
+                        "type": "string",
+                        "default": "same_label"
+                    },
+                    "match_class": {
+                        "type": "string",
+                        "default": "review"
+                    }
+                },
+                "required": [
+                    "apex"
+                ]
+            },
+            "FindDomainsResult": {
+                "type": "object",
+                "description": "A domain's own names and same-name domains elsewhere, as two\nindependently paged lists.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "own_names": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HostnameMatch"
+                        }
+                    },
+                    "same_name_domains": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FindDomainCandidate"
+                        }
+                    },
+                    "own_next_cursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "own_truncated": {
+                        "type": "boolean"
+                    },
+                    "own_status": {
+                        "type": "string"
+                    },
+                    "same_name_next_cursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "same_name_truncated": {
+                        "type": "boolean"
+                    },
+                    "same_name_status": {
+                        "type": "string"
+                    },
+                    "own_error_code": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "same_name_error_code": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "meta",
+                    "own_error_code",
+                    "own_names",
+                    "own_next_cursor",
+                    "own_status",
+                    "own_truncated",
+                    "same_name_domains",
+                    "same_name_error_code",
+                    "same_name_next_cursor",
+                    "same_name_status",
+                    "same_name_truncated"
+                ]
+            },
+            "HostnameMatch": {
+                "type": "object",
+                "description": "One hostname under the queried domain, listed once however many\npositions it was observed in. `value` and `type` are empty. `apex` is the\nregistrable domain the corpus holds for the name, or null for a host only\never seen as a target. `seen_as` names the positions.",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "apex": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "first_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "seen_as": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Where the hostname was observed, in this order, each at most once: `owner` (it has DNS records of its own), `cname_target` (a CNAME points at it), `mx` (an MX record names it as a mail host), `ns` (an NS record names it as a name server), `soa` (an SOA record names it as the primary name server) and `spf` (an SPF record includes or redirects to it). Ignore values you do not know."
+                    }
+                },
+                "required": [
+                    "apex",
+                    "first_observed",
+                    "last_observed",
+                    "name",
+                    "seen_as",
+                    "type",
+                    "value"
+                ]
+            },
+            "HostnameResultMeta": {
+                "type": "object",
+                "description": "`meta` of a hostnames page. `total_or_estimated_count` is the exact\nnumber of distinct hostnames under the domain (`count_is_estimate` is\nfalse), counted once on the first page.",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "query_type": {
+                        "type": "string"
+                    },
+                    "returned_count": {
+                        "type": "integer"
+                    },
+                    "truncated": {
+                        "type": "boolean"
+                    },
+                    "total_or_estimated_count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "count_is_estimate": {
+                        "type": "boolean"
+                    },
+                    "next_cursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_checked": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "provider_context": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProviderContext"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "elapsed_ms": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mail_posture": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MailPosture"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "units_charged": {
+                        "type": "integer"
+                    },
+                    "units_to_complete": {
+                        "type": "integer",
+                        "description": "Units the pages after this one cost to read the whole list: ceil((total - hostnames served so far) / page size), 0 on the last page. A page can come back short, so treat it as a minimum. Stop paging when this is greater than `units_remaining`."
+                    },
+                    "units_remaining": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Units left in this period after this page was charged. Null on a plan with no unit limit."
+                    },
+                    "related": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RelatedPointer"
+                            }
+                        ],
+                        "nullable": true,
+                        "description": "First page only. How much of the queried domain's related scope is likely the same owner (`subject_count`) and how much is for you to review (`review_count`), with where to see it. Free: it costs no units. Null while the count is not known yet (it is computed on first request and cached for 24 hours, so ask again), on every later page, and when it cannot be computed. Zero counts mean known and nothing related. Shared infrastructure is never counted."
+                    }
+                },
+                "required": [
+                    "count_is_estimate",
+                    "elapsed_ms",
+                    "last_checked",
+                    "mail_posture",
+                    "next_cursor",
+                    "provider_context",
+                    "query",
+                    "query_type",
+                    "related",
+                    "request_id",
+                    "returned_count",
+                    "status",
+                    "total_or_estimated_count",
+                    "truncated",
+                    "units_charged",
+                    "units_remaining",
+                    "units_to_complete"
+                ]
+            },
+            "HostnameSearchResult": {
+                "type": "object",
+                "description": "Every hostname under a domain, each once, one page at a time.\n\n`meta.total_or_estimated_count` is the exact number of distinct hostnames\nunder the domain. `meta.truncated` and `meta.next_cursor` say whether\nthere is more; `meta.units_to_complete` and `meta.units_remaining` say what\nthe rest costs and what is left.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/HostnameResultMeta"
+                    },
+                    "matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/HostnameMatch"
+                        }
+                    }
+                },
+                "required": [
+                    "matches",
+                    "meta"
+                ]
+            },
+            "InvestigationClassCounts": {
+                "type": "object",
+                "description": "How many items the investigation holds in each class -- every item,\nwhatever filters the request carried.",
+                "properties": {
+                    "subject": {
+                        "type": "integer"
+                    },
+                    "review": {
+                        "type": "integer"
+                    },
+                    "infrastructure": {
+                        "type": "integer"
+                    },
+                    "dismissed": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "dismissed",
+                    "infrastructure",
+                    "review",
+                    "subject"
+                ]
+            },
+            "InvestigationDetail": {
+                "type": "object",
+                "description": "`GET /v1/investigations/<id>/`.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/InvestigationPageMeta"
+                    },
+                    "investigation": {
+                        "$ref": "#/components/schemas/InvestigationSummary"
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvestigationItem"
+                        }
+                    }
+                },
+                "required": [
+                    "investigation",
+                    "items",
+                    "meta"
+                ]
+            },
+            "InvestigationFoundVia": {
+                "type": "object",
+                "description": "An item whose exploration in the web app brought this item in.",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "value_kind": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "type",
+                    "value",
+                    "value_kind"
+                ]
+            },
+            "InvestigationItem": {
+                "type": "object",
+                "description": "One item of a saved investigation -- a row of the web JSON export.\n\n`item` is the value itself; `type` is `domain`, `subdomain`, `address` or\n`value` (a shared value, whose `value_kind` says which kind, e.g.\n`ns_host`, `mx_host`, `verify_token`, `dkim_key`; empty for the other three\ntypes). `class` is where the item sits now and `set_by` who put it there.",
+                "properties": {
+                    "item": {
+                        "type": "string",
+                        "description": "The domain, name, address or shared value."
+                    },
+                    "type": {
+                        "type": "string",
+                        "description": "`domain`, `subdomain`, `address` or `value`."
+                    },
+                    "value_kind": {
+                        "type": "string",
+                        "description": "For a `value` item, which kind of shared value; empty otherwise."
+                    },
+                    "class": {
+                        "type": "string",
+                        "description": "Where the item sits now: `subject` (part of what you are investigating), `review` (not decided), `infrastructure` (a service the subject uses) or `dismissed`."
+                    },
+                    "proposed_class": {
+                        "type": "string",
+                        "description": "What ndxer proposed when it found the item: `subject`, `review` or `infrastructure`. Never `dismissed`."
+                    },
+                    "set_by": {
+                        "type": "string",
+                        "description": "`you` when the account's web user moved the item to its current `class`; `system` while it still sits where ndxer proposed it."
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "Why it was proposed, one English sentence per reason. May be reworded."
+                    },
+                    "reason_codes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "description": "The stable codes behind `reasons`, in the same order, e.g. `seed`, `owned_value`, `account_secret`, `shared_account`, `same_name`, `same_name_only`, `shared_value`, `subject_apex`, `address_of`. New codes may be added; fall back to `reasons` for one you do not know."
+                    },
+                    "score": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "The ranking score a matched domain was found with, comparable only within the lookup that produced it; null for other items."
+                    },
+                    "shared": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvestigationShared"
+                        },
+                        "description": "For a domain, the shared values it was found on; for a value item, the value itself. Counts are as found, not live."
+                    },
+                    "found_via": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvestigationFoundVia"
+                        },
+                        "description": "The items whose exploration brought this one in -- the parent domain of a subdomain or an address, the domain or value that was expanded. Empty for what the first lookup found."
+                    },
+                    "evidence_status": {
+                        "type": "string",
+                        "description": "`present`, or `gone` when the latest refresh did not find the item again. A gone item is kept, with its class."
+                    },
+                    "first_found": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "last_confirmed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "class",
+                    "evidence_status",
+                    "first_found",
+                    "found_via",
+                    "item",
+                    "last_confirmed",
+                    "proposed_class",
+                    "reason_codes",
+                    "reasons",
+                    "score",
+                    "set_by",
+                    "shared",
+                    "type",
+                    "value_kind"
+                ]
+            },
+            "InvestigationList": {
+                "type": "object",
+                "description": "`GET /v1/investigations/`.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/InvestigationPageMeta"
+                    },
+                    "investigations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/InvestigationSummary"
+                        }
+                    }
+                },
+                "required": [
+                    "investigations",
+                    "meta"
+                ]
+            },
+            "InvestigationPageMeta": {
+                "type": "object",
+                "description": "`meta` on both investigation endpoints: the page, not the corpus.\n\nThe field names are `ResultMeta`'s, with the same meaning, so a client's\npaging loop is the one it already has: read `meta.next_cursor`, send it\nback as `cursor`, stop at `null`. `units_charged` is always 0.",
+                "properties": {
+                    "returned_count": {
+                        "type": "integer"
+                    },
+                    "truncated": {
+                        "type": "boolean",
+                        "description": "True when more rows follow; `next_cursor` then fetches them."
+                    },
+                    "next_cursor": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Opaque cursor for the next page, or null on the last one. Send it back unchanged as `cursor`, with the same filters."
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "units_charged": {
+                        "type": "integer",
+                        "description": "Always 0: reading saved investigations is free."
+                    }
+                },
+                "required": [
+                    "next_cursor",
+                    "request_id",
+                    "returned_count",
+                    "truncated",
+                    "units_charged"
+                ]
+            },
+            "InvestigationShared": {
+                "type": "object",
+                "description": "One shared value as it was found: its kind, the value, and how many\ndomains published it then.",
+                "properties": {
+                    "kind": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "key": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "n_apexes": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "key",
+                    "kind",
+                    "n_apexes"
+                ]
+            },
+            "InvestigationSummary": {
+                "type": "object",
+                "description": "One saved investigation, without its items.",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "description": "The investigation's id: the UUID in its web address, `/app/investigations/<id>/`."
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "seed": {
+                        "type": "string",
+                        "description": "What the investigation started from: a domain, a mailbox or an IP address."
+                    },
+                    "seed_kind": {
+                        "type": "string",
+                        "description": "`domain`, `email` or `ip`."
+                    },
+                    "archived": {
+                        "type": "boolean",
+                        "description": "Archived investigations are read-only in the web app until unarchived."
+                    },
+                    "created": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When anything in it last changed: a class, an expansion, a refresh, a rename."
+                    },
+                    "last_refreshed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "counts": {
+                        "$ref": "#/components/schemas/InvestigationClassCounts"
+                    }
+                },
+                "required": [
+                    "archived",
+                    "counts",
+                    "created",
+                    "description",
+                    "id",
+                    "last_refreshed",
+                    "name",
+                    "seed",
+                    "seed_kind",
+                    "updated"
+                ]
+            },
+            "MailPosture": {
+                "type": "object",
+                "description": "Facts about a domain's mail setup, never a grade.\n\n`dmarc_pct` is an empty string when the DMARC record has no `pct=` tag,\nand `spf_lookups` is null when the SPF record could not be parsed.",
+                "properties": {
+                    "spf_present": {
+                        "type": "boolean"
+                    },
+                    "spf_all": {
+                        "type": "string"
+                    },
+                    "spf_lookups": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "dmarc_present": {
+                        "type": "boolean"
+                    },
+                    "dmarc_policy": {
+                        "type": "string"
+                    },
+                    "dmarc_pct": {
+                        "type": "string"
+                    },
+                    "dkim_selectors": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "mta_sts": {
+                        "type": "boolean"
+                    },
+                    "tls_rpt": {
+                        "type": "boolean"
+                    },
+                    "caa": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/CaaFact"
+                        }
+                    },
+                    "routes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MailRoute"
+                        }
+                    }
+                },
+                "required": [
+                    "caa",
+                    "dmarc_pct",
+                    "dmarc_policy",
+                    "dmarc_present",
+                    "mta_sts",
+                    "routes",
+                    "spf_all",
+                    "spf_lookups",
+                    "spf_present",
+                    "tls_rpt"
+                ]
+            },
+            "MailRoute": {
+                "type": "object",
+                "description": "One MX host and its preference. `preference` is null when none is known,\nnever 0.",
+                "properties": {
+                    "host": {
+                        "type": "string"
+                    },
+                    "preference": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "host",
+                    "preference"
+                ]
+            },
+            "Me": {
+                "type": "object",
+                "description": "The calling account: identity, plan, the prefix of the key in use, and\nusage in the current period.",
+                "properties": {
+                    "account_id": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "plan_key": {
+                        "type": "string"
+                    },
+                    "account_status": {
+                        "type": "string"
+                    },
+                    "key_prefix": {
+                        "type": "string"
+                    },
+                    "usage": {
+                        "$ref": "#/components/schemas/Usage"
+                    }
+                },
+                "required": [
+                    "account_id",
+                    "account_status",
+                    "email",
+                    "key_prefix",
+                    "plan_key",
+                    "usage"
+                ]
+            },
+            "NameMatch": {
+                "type": "object",
+                "description": "One name returned by a value, range or subdomain lookup, with the value\nand record type that matched (empty on the subdomain lookup).",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "apex": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "first_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "apex",
+                    "first_observed",
+                    "last_observed",
+                    "name",
+                    "type",
+                    "value"
+                ]
+            },
+            "NameSearchResult": {
+                "type": "object",
+                "description": "Names matching a TXT, value or range lookup, one page at a time.\n\nWhich lookup answered is `meta.query_type`.\n`meta.total_or_estimated_count` is the exact number of matches in all once\nthe background count has landed (or when this page is the whole list), and\n`null` until then (`/v1/hostnames/` has its own response and counts on its\nfirst page). A page viewed again within the hour is free:\n`meta.units_charged` is 0. `meta.truncated` and `meta.next_cursor` say\nwhether there is more.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NameMatch"
+                        }
+                    }
+                },
+                "required": [
+                    "matches",
+                    "meta"
+                ]
+            },
+            "ProviderContext": {
+                "type": "object",
+                "description": "Whether the queried address or host belongs to shared infrastructure.\n\n`shared` is true when it does, in which case the names on it are not\nnecessarily related to one another. `provider` is the provider's\npermanent slug, `provider_name` its display name, and `note` a short\nEnglish sentence saying the same thing.",
+                "properties": {
+                    "shared": {
+                        "type": "boolean"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The provider's permanent slug, e.g. `cloudflare`, or null when the matching range or hosting suffix names none."
+                    },
+                    "provider_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The provider's business name, for display. Equals `provider` when no name is known for the slug."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "note",
+                    "provider",
+                    "provider_name",
+                    "shared"
+                ]
+            },
+            "RelatedEvidence": {
+                "type": "object",
+                "description": "One signal a match shares with the seed, and how many domains publish\nit. The provider fields mean what they mean on a seed signal.",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "n_apexes": {
+                        "type": "integer"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The permanent slug of the provider this value is named for, e.g. `cloudflare`: on a `shared` row the provider whose infrastructure it is, and on a dedicated-address row the provider whose one-tenant range holds it. Null when no provider is named. Slugs never change."
+                    },
+                    "provider_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The provider's business name, for display; null exactly when `provider` is. Equals `provider` when no name is known for the slug."
+                    },
+                    "category": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "A few sentences about the provider and why sharing it says nothing about relatedness; null when no provider is named, empty when none is known."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Deprecated: always empty. Use `description`. Kept so existing clients do not break; null when no provider is named."
+                    }
+                },
+                "required": [
+                    "category",
+                    "description",
+                    "key",
+                    "kind",
+                    "n_apexes",
+                    "note",
+                    "provider",
+                    "provider_name"
+                ]
+            },
+            "RelatedExpansion": {
+                "type": "object",
+                "description": "Every domain that publishes one shared value, ordered by name.\n\n`n_apexes` is how many domains publish the value overall. When `apexes`\nis empty, `status` says why: `common` (published by too many domains to\nbe evidence), `shared` (a named provider's infrastructure), `unique`\n(only one domain publishes it) or `unknown` (no observed domain does).\nEach still costs one unit.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "n_apexes": {
+                        "type": "integer"
+                    },
+                    "apexes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "kind",
+                    "meta",
+                    "n_apexes",
+                    "status"
+                ]
+            },
+            "RelatedMatch": {
+                "type": "object",
+                "description": "One domain that shares signals with the seed.\n\n`score` is an integer for ordering within this response only; it is not\na percentage and is not comparable across responses. `band` (`high`,\n`medium`, `low`) is the value to threshold on. `class` is `subject` or\n`review`, and `reasons` says why, most decisive first.",
+                "properties": {
+                    "apex": {
+                        "type": "string"
+                    },
+                    "score": {
+                        "type": "integer"
+                    },
+                    "band": {
+                        "type": "string"
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "evidence": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelatedEvidence"
+                        }
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelatedReason"
+                        }
+                    },
+                    "class": {
+                        "type": "string",
+                        "description": "The proposed class: `subject` (belongs to the seed's owner), `review` (associated by evidence, not decided) or -- on a seed signal only -- `infrastructure` (a provider's, or shared too widely to say anything). A proposal, not proof of common ownership; `reasons` says why."
+                    }
+                },
+                "required": [
+                    "apex",
+                    "band",
+                    "class",
+                    "evidence",
+                    "reasons",
+                    "score"
+                ]
+            },
+            "RelatedPointer": {
+                "type": "object",
+                "description": "The scope related to the queried domain, counted by class.",
+                "properties": {
+                    "subject_count": {
+                        "type": "integer",
+                        "description": "Domains the scored related lookup classes `subject`: likely the same owner as the queried domain."
+                    },
+                    "review_count": {
+                        "type": "integer",
+                        "description": "Domains classed `review`: related by weaker evidence, for you to check. Not counted in `subject_count`."
+                    },
+                    "web_url": {
+                        "type": "string",
+                        "description": "Where to open them in the browser (an Investigations page)."
+                    },
+                    "api_path": {
+                        "type": "string",
+                        "description": "The `/v1/related/` call that lists them. That call is metered as the related lookup is; reading this object costs nothing."
+                    }
+                },
+                "required": [
+                    "api_path",
+                    "review_count",
+                    "subject_count",
+                    "web_url"
+                ]
+            },
+            "RelatedReason": {
+                "type": "object",
+                "description": "One reason a match or seed signal was proposed its class: a stable\n`code` and an English `text`.\n\nCodes: `owned_value` (a value under the seed's own name),\n`account_secret` (a shared verification token or DKIM key),\n`shared_account` (a token or key that platforms and agencies also hold\nfor their customers, with nothing else shared: `review`), `same_name`\n/ `same_name_only` (the same first label, with or without anything else\nshared), `unique_value`, `shared_value` (a third-party value, with its\ncount), `provider` (a named provider's infrastructure) and\n`shared_by_many` (shared too widely to say anything). New codes may be\nadded; fall back to `text` for one you do not know.",
+                "properties": {
+                    "code": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string",
+                        "readOnly": true
+                    }
+                },
+                "required": [
+                    "code",
+                    "text"
+                ]
+            },
+            "RelatedResult": {
+                "type": "object",
+                "description": "Domains that share signals with a seed, ordered by score, then domain.\n\nNo total is computed; `meta.truncated` and `meta.next_cursor` say\nwhether there is more, and `meta.units_charged` what this page cost.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "seed": {
+                        "$ref": "#/components/schemas/RelatedSeed"
+                    },
+                    "matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelatedMatch"
+                        }
+                    }
+                },
+                "required": [
+                    "matches",
+                    "meta",
+                    "seed"
+                ]
+            },
+            "RelatedSeed": {
+                "type": "object",
+                "description": "The resolved seed and every signal it publishes.\n\n`value` is the apex for a domain, the mailbox for an email and the\naddress for an IP, so it can differ from `q`. `shared_provider` is set\nonly for an address inside a shared provider range; `matches` is then\nempty by design, because co-tenants are not relatives. Do not retry.",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "value": {
+                        "type": "string"
+                    },
+                    "signals": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SeedSignal"
+                        }
+                    },
+                    "shared_provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The shared range's provider slug, or null."
+                    },
+                    "shared_provider_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The shared range's provider business name, for display; null exactly when `shared_provider` is."
+                    }
+                },
+                "required": [
+                    "kind",
+                    "shared_provider",
+                    "shared_provider_name",
+                    "signals",
+                    "value"
+                ]
+            },
+            "ResultMeta": {
+                "type": "object",
+                "description": "Metadata present on every successful response.\n\n`count_is_estimate` qualifies `total_or_estimated_count`: false means\nthe number is exact, true means it is an estimate and should be shown as\napproximate (\"~3.8M\"), never as precise. `units_charged` is what this\nrequest cost.",
+                "properties": {
+                    "query": {
+                        "type": "string"
+                    },
+                    "query_type": {
+                        "type": "string"
+                    },
+                    "returned_count": {
+                        "type": "integer"
+                    },
+                    "truncated": {
+                        "type": "boolean"
+                    },
+                    "total_or_estimated_count": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "count_is_estimate": {
+                        "type": "boolean"
+                    },
+                    "next_cursor": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_checked": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "provider_context": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ProviderContext"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "request_id": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "elapsed_ms": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "status": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "mail_posture": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MailPosture"
+                            }
+                        ],
+                        "nullable": true
+                    },
+                    "units_charged": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "count_is_estimate",
+                    "elapsed_ms",
+                    "last_checked",
+                    "mail_posture",
+                    "next_cursor",
+                    "provider_context",
+                    "query",
+                    "query_type",
+                    "request_id",
+                    "returned_count",
+                    "status",
+                    "total_or_estimated_count",
+                    "truncated",
+                    "units_charged"
+                ]
+            },
+            "ReverseIpMatch": {
+                "type": "object",
+                "description": "One hostname observed resolving to the queried address.",
+                "properties": {
+                    "hostname": {
+                        "type": "string"
+                    },
+                    "apex": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "last_observed": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "context": {
+                        "type": "string",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "apex",
+                    "context",
+                    "hostname",
+                    "last_observed"
+                ]
+            },
+            "ReverseIpResult": {
+                "type": "object",
+                "description": "Hostnames observed resolving to an address, one page at a time.",
+                "properties": {
+                    "meta": {
+                        "$ref": "#/components/schemas/ResultMeta"
+                    },
+                    "matches": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReverseIpMatch"
+                        }
+                    }
+                },
+                "required": [
+                    "matches",
+                    "meta"
+                ]
+            },
+            "SeedSignal": {
+                "type": "object",
+                "description": "One signal the seed publishes, with how many domains publish it and\nwhether it was scored.\n\n`status` is `used` (scored), `common` (shared too widely to count),\n`unique` (no other domain publishes it) or `shared` (a named provider's\ninfrastructure, which never counts and cannot be expanded). All of them\nare findings; do not filter the list down to `used`.\n\n`provider` (permanent slug), `provider_name`, `category` and\n`description` name whose infrastructure a value is. A dedicated address\nin a provider's one-tenant range is named the same way, without a\n`category`, and still counts. A signal with no `provider` is not\ntherefore unshared. `note` is deprecated: always empty, read\n`description`.",
+                "properties": {
+                    "kind": {
+                        "type": "string"
+                    },
+                    "key": {
+                        "type": "string"
+                    },
+                    "n_apexes": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "provider": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The permanent slug of the provider this value is named for, e.g. `cloudflare`: on a `shared` row the provider whose infrastructure it is, and on a dedicated-address row the provider whose one-tenant range holds it. Null when no provider is named. Slugs never change."
+                    },
+                    "provider_name": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "The provider's business name, for display; null exactly when `provider` is. Equals `provider` when no name is known for the slug."
+                    },
+                    "category": {
+                        "type": "string",
+                        "nullable": true
+                    },
+                    "description": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "A few sentences about the provider and why sharing it says nothing about relatedness; null when no provider is named, empty when none is known."
+                    },
+                    "note": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Deprecated: always empty. Use `description`. Kept so existing clients do not break; null when no provider is named."
+                    },
+                    "reasons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RelatedReason"
+                        }
+                    },
+                    "class": {
+                        "type": "string",
+                        "description": "The proposed class: `subject` (belongs to the seed's owner), `review` (associated by evidence, not decided) or -- on a seed signal only -- `infrastructure` (a provider's, or shared too widely to say anything). A proposal, not proof of common ownership; `reasons` says why."
+                    }
+                },
+                "required": [
+                    "category",
+                    "class",
+                    "description",
+                    "key",
+                    "kind",
+                    "n_apexes",
+                    "note",
+                    "provider",
+                    "provider_name",
+                    "reasons",
+                    "status"
+                ]
+            },
+            "Usage": {
+                "type": "object",
+                "description": "Units used and left in the current billing period.\n\n`included` and `remaining` are null only on a plan without a cap.",
+                "properties": {
+                    "period_start": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "period_end": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "used": {
+                        "type": "integer"
+                    },
+                    "included": {
+                        "type": "integer",
+                        "nullable": true
+                    },
+                    "remaining": {
+                        "type": "integer",
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "included",
+                    "period_end",
+                    "period_start",
+                    "remaining",
+                    "used"
+                ]
+            }
+        },
+        "securitySchemes": {
+            "ApiKeyAuth": {
+                "type": "http",
+                "scheme": "bearer",
+                "bearerFormat": "ndx_live_<8-char-id>_<43-char-secret>"
+            }
+        }
+    },
+    "servers": [
+        {
+            "url": "https://api.ndxer.com",
+            "description": "Production server"
+        }
+    ]
+}

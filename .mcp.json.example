@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ndxer": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/southax/ndxer-mcp", "ndxer-mcp"]
+    }
+  }
+}

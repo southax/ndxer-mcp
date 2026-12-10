@@ -1,0 +1,7 @@
+SHARED INFRASTRUCTURE: 203.0.113.7 is in a shared provider range; related_domains lists no matches for such an address by design. Do not retry or expand its signals.
+cost: 3 units charged. Session 3 units. ~87 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# shared infrastructure
+provider
+"Example Cloud"
+</ndxer-data id="0123456789abcdef">

@@ -1,0 +1,15 @@
+dns_records: 2 names asked, 2 with records.
+dns_records example.com: 1 records.
+dns_records example.net: 1 records.
+mail facts: ndxer's summary for these domains can be older than the records, and not_observed does not mean absent. A dated not_observed means no record found at that name when last checked on that date. not_checked means ndxer has no fact for that record; it says nothing about whether the record exists. Check the record itself before reporting it missing (1 unit each): dns_records("_dmarc.example.com"), dns_records("_mta-sts.example.com"), dns_records("_dmarc.example.net"), dns_records("_mta-sts.example.net").
+cost: 2 units charged. Session 2 units. ~88 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# example.com apex=example.com records=1
+mail: spf=observed spf_all=-all spf_lookups=1 dmarc=not_checked dkim_selectors=s1,s2 mta_sts=not_observed(2026-12-01) tls_rpt=observed mx=10:mx1.example.com,20:mx2.example.com caa=issue:ca.example.net
+type	name	value	ttl	last_observed	countries
+A	example.com	203.0.113.7	300	2026-11-30	US,DE
+# example.net apex=example.net records=1
+mail: spf=observed spf_all=-all spf_lookups=1 dmarc=not_observed(2026-12-01) dkim_selectors=s1,s2 mta_sts=not_observed(2026-12-02) tls_rpt=observed mx=10:mx1.example.com,20:mx2.example.com caa=issue:ca.example.net
+type	name	value	ttl	last_observed	countries
+A	example.net	203.0.113.7	300	2026-11-30	US,DE
+</ndxer-data id="0123456789abcdef">

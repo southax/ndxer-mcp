@@ -1,0 +1,2 @@
+NONE OBSERVED: list_subdomains example.org. None observed by ndxer. This is not proof that none exist.
+cost: 1 unit charged. Session 1 unit. ~89 left this period.

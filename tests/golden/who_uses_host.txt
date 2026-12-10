@@ -1,0 +1,6 @@
+who_uses_host NS ns1.example.com: 1 match in total. Showing 1-1. That is the end of the list.
+cost: 1 unit charged. Session 1 unit. ~89 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+name	apex	value	type	last_observed
+a.example.com	example.com	ns1.example.com	NS	2026-11-30
+</ndxer-data id="0123456789abcdef">

@@ -1,0 +1,10 @@
+get_investigation 11111111-2222-3333-4444-555555555555: Showing 1-2. That is the end of the list.
+cost: 0 units charged. Session 0 units. 90 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# investigation
+name="Example investigation" description="Example scope work" seed=example.com seed_kind=domain updated=2026-11-20 counts=subject:3,review:12,infrastructure:4,dismissed:1
+# items
+item	type	value_kind	class	set_by	evidence	score	reason
+example.net	domain	-	subject	you	present	80	"Shares a verification token with the seed."
+ns1.example.com	value	ns_host	review	you	present	80	"Shares a verification token with the seed."
+</ndxer-data id="0123456789abcdef">

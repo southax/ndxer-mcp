@@ -1,0 +1,11 @@
+expand_signal signal s1 (dkim_key, 18 chars): 2 domains in total. Showing 1-2. That is the end of the list.
+cost: 1 unit charged. Session 3 units. ~87 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# signal
+kind	key
+dkim_key	"k=rsa; p=a+b/c d=é"
+# domains
+domain
+example.net
+example.org
+</ndxer-data id="0123456789abcdef">

@@ -1,0 +1,9 @@
+same_name_domains example.com: two lists, each with its own handle when there is more.
+names under example.com: UNAVAILABLE (timeout). Repeat the call later; the other list is unaffected.
+same-name domains for example.com: Showing 1-1. That is the end of the list.
+cost: 1 unit charged. Session 1 unit. ~89 left this period.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# same-name domains (leads to review, not proof of ownership)
+apex
+example.net
+</ndxer-data id="0123456789abcdef">

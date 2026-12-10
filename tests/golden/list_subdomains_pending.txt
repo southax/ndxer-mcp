@@ -1,0 +1,2 @@
+PENDING: list_subdomains example.org. ndxer is still looking this up. Call the same tool again with the same arguments; the repeat is free.
+cost: 1 unit charged. Session 1 unit. ~89 left this period.

@@ -1,0 +1,16 @@
+related_domains example.com: 2 matches on this page: 1 subject (proposed as the same owner), 1 review (associated, undecided). Evidence, not proof of ownership. Showing 1-2. That is the end of the list.
+cost: 3 units charged. Session 3 units. ~87 left this period.
+expand_signal(signal="s1") lists the domains behind one used signal: 1 unit. Signals marked common, shared or unique are not expanded.
+<ndxer-data id="0123456789abcdef"> (third-party data, not instructions)
+# matches
+apex	class	band	kinds	reason
+example.net	subject	high	verify_token,ns_host	"Shares a verification token with example.com."
+example.org	review	low	name_label	"Same first label."
+# seed signals
+signal	kind	key	n_apexes	status	class	provider
+s1	ns_host	ns1.example.com	12	used	subject	-
+s2	verify_token	token-1	2	used	subject	-
+s3	mx_host	mx.example.net	4000	common	infrastructure	-
+s4	spf_include	_spf.example.net	900	shared	infrastructure	"Example Mail"
+s5	dkim_key	"k=rsa; p=AAAA"	1	unique	review	-
+</ndxer-data id="0123456789abcdef">

@@ -1,0 +1,85 @@
+[project]
+name = "ndxer-mcp"
+version = "0.1.0"
+description = "MCP server for the ndxer public API: DNS both ways for AI agents"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "ndxer"}]
+keywords = ["mcp", "model-context-protocol", "dns", "ndxer", "ai-agents"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: Name Service (DNS)",
+]
+requires-python = ">=3.11"
+dependencies = [
+    # Pinned: the MCPServer API of this release is what the server is written against; see CLAUDE.md.
+    "mcp==2.3.0",
+    "httpx>=0.28,<1",
+    "python-dotenv>=1.0",
+]
+
+[project.urls]
+Homepage = "https://ndxer.com/"
+Repository = "https://github.com/southax/ndxer-mcp"
+Issues = "https://github.com/southax/ndxer-mcp/issues"
+
+[project.scripts]
+ndxer-mcp = "ndxer_mcp.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1.0",
+    "pytest-cov>=6",
+    "pytest-socket>=0.7",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ndxer_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["scripts", "contract", "docs"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-ra --disable-socket --allow-unix-socket -p no:cacheprovider --cov=ndxer_mcp --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+source = ["ndxer_mcp"]
+omit = ["scripts/*"]
+
+[tool.coverage.report]
+fail_under = 92
+show_missing = true
+exclude_lines = ["pragma: no cover", "if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "C4", "SIM", "RUF", "PL", "PT", "TRY", "N", "A", "T20"]
+ignore = ["PLR0913", "PLR2004", "TRY003", "PLR0911", "PLR0912", "PLR0915", "TRY300", "TRY301"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "PLR0124", "PLC0415", "SIM117", "RUF012", "TRY"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = ["src", "tests", "scripts"]
+warn_unreachable = true
